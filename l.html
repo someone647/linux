@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WebLinux 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+body{
+    background:#07111d;
+}
+
+#desktop{
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 20%,#174d7a 0%,transparent 35%),
+        radial-gradient(circle at 80% 70%,#42145c 0%,transparent 35%),
+        linear-gradient(135deg,#06101c,#111827);
+}
+
+/* TOP BAR */
+
+#topbar{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:42px;
+    background:rgba(18,22,29,.96);
+    display:flex;
+    align-items:center;
+    z-index:9999;
+    box-shadow:0 2px 15px #000;
+}
+
+#menuButton{
+    height:42px;
+    padding:0 18px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#menuButton:hover{
+    background:#ffffff12;
+}
+
+#topTitle{
+    color:#aaa;
+    font-size:13px;
+}
+
+#clock{
+    margin-left:auto;
+    margin-right:18px;
+    color:#ddd;
+}
+
+/* MENU */
+
+#menu{
+    position:absolute;
+    left:8px;
+    top:48px;
+    width:330px;
+    padding:10px;
+    background:rgba(23,28,37,.98);
+    border:1px solid #ffffff20;
+    border-radius:12px;
+    display:none;
+    z-index:20000;
+    box-shadow:0 20px 60px #000;
+}
+
+#menu.show{
+    display:block;
+}
+
+#searchApps{
+    width:100%;
+    padding:11px;
+    margin-bottom:8px;
+    background:#090d13;
+    color:white;
+    border:1px solid #ffffff20;
+    border-radius:8px;
+    outline:none;
+}
+
+.app{
+    padding:12px;
+    border-radius:8px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.app:hover{
+    background:#ffffff12;
+}
+
+.appIcon{
+    font-size:24px;
+}
+
+/* DESKTOP ICONS */
+
+#icons{
+    position:absolute;
+    top:60px;
+    left:15px;
+}
+
+.icon{
+    width:85px;
+    text-align:center;
+    padding:8px;
+    margin-bottom:8px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.icon:hover{
+    background:#ffffff15;
+}
+
+.icon div{
+    font-size:38px;
+}
+
+.icon span{
+    font-size:12px;
+    text-shadow:0 2px 4px #000;
+}
+
+/* DOCK */
+
+#dock{
+    position:absolute;
+    left:50%;
+    bottom:12px;
+    transform:translateX(-50%);
+    display:flex;
+    gap:6px;
+    padding:7px;
+    background:rgba(20,25,33,.94);
+    border:1px solid #ffffff20;
+    border-radius:16px;
+    z-index:9000;
+    box-shadow:0 10px 35px #000;
+}
+
+.dock{
+    width:48px;
+    height:48px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:11px;
+    cursor:pointer;
+    font-size:25px;
+    transition:.12s;
+}
+
+.dock:hover{
+    background:#ffffff15;
+    transform:translateY(-4px);
+}
+
+/* WINDOWS */
+
+.window{
+    position:absolute;
+    width:700px;
+    height:500px;
+    left:180px;
+    top:80px;
+    background:#171c24;
+    border:1px solid #ffffff25;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 20px 70px #000;
+}
+
+.titlebar{
+    height:38px;
+    background:#252b34;
+    display:flex;
+    align-items:center;
+    padding:0 10px;
+    cursor:move;
+}
+
+.title{
+    flex:1;
+    font-size:13px;
+}
+
+.buttons{
+    display:flex;
+    gap:7px;
+}
+
+.btn{
+    width:13px;
+    height:13px;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+.close{background:#ff5f57}
+.min{background:#ffbd2e}
+.max{background:#28c840}
+
+.content{
+    height:calc(100% - 38px);
+    overflow:auto;
+}
+
+/* TERMINAL */
+
+.terminal{
+    width:100%;
+    height:100%;
+    padding:14px;
+    overflow:auto;
+    background:#050805;
+    color:#67ff78;
+    font-family:Consolas,monospace;
+}
+
+.output{
+    white-space:pre-wrap;
+}
+
+.termline{
+    display:flex;
+}
+
+.prompt{
+    white-space:nowrap;
+    margin-right:8px;
+}
+
+.command{
+    flex:1;
+    background:transparent;
+    border:0;
+    outline:0;
+    color:#67ff78;
+    font-family:inherit;
+}
+
+/* FILE MANAGER */
+
+.files{
+    height:100%;
+    display:flex;
+}
+
+.sidebar{
+    width:160px;
+    padding:10px;
+    background:#10151c;
+}
+
+.side{
+    padding:10px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.side:hover{
+    background:#ffffff12;
+}
+
+.filearea{
+    flex:1;
+    padding:12px;
+}
+
+.toolbar{
+    display:flex;
+    gap:6px;
+    margin-bottom:12px;
+}
+
+.button{
+    padding:8px 12px;
+    border:0;
+    border-radius:7px;
+    background:#303946;
+    color:white;
+    cursor:pointer;
+}
+
+.button:hover{
+    background:#414d5c;
+}
+
+.path{
+    flex:1;
+    padding:8px;
+    border-radius:7px;
+    background:#090d13;
+    border:1px solid #ffffff15;
+    color:white;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,90px);
+    gap:12px;
+}
+
+.file{
+    padding:8px;
+    text-align:center;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.file:hover{
+    background:#ffffff12;
+}
+
+.fileIcon{
+    font-size:38px;
+}
+
+.fileName{
+    font-size:12px;
+    word-break:break-word;
+}
+
+/* EDITOR */
+
+.editor{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+}
+
+.editorbar{
+    padding:7px;
+    background:#252b34;
+}
+
+textarea{
+    flex:1;
+    padding:15px;
+    resize:none;
+    outline:none;
+    border:0;
+    background:#101419;
+    color:white;
+    font-family:Consolas,monospace;
+    font-size:14px;
+}
+
+/* CALCULATOR */
+
+.calc{
+    padding:15px;
+}
+
+.display{
+    width:100%;
+    height:60px;
+    margin-bottom:8px;
+    padding:10px;
+    background:#080b0f;
+    color:white;
+    border:0;
+    text-align:right;
+    font-size:27px;
+}
+
+.calcgrid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+}
+
+.calcgrid button{
+    height:52px;
+    border:0;
+    border-radius:7px;
+    background:#303946;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+}
+
+.calcgrid button:hover{
+    background:#414d5c;
+}
+
+/* BROWSER */
+
+.browser{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+}
+
+.browserbar{
+    display:flex;
+    gap:6px;
+    padding:7px;
+    background:#252b34;
+}
+
+.address{
+    flex:1;
+    padding:9px 13px;
+    border:0;
+    outline:none;
+    border-radius:20px;
+    background:#10151c;
+    color:white;
+}
+
+.browserpage{
+    flex:1;
+    background:white;
+}
+
+.browserpage iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    background:white;
+}
+
+/* SETTINGS */
+
+.settings{
+    padding:20px;
+}
+
+/* NOTIFICATIONS */
+
+#notifications{
+    position:absolute;
+    right:15px;
+    top:55px;
+    z-index:30000;
+}
+
+.notification{
+    padding:12px 15px;
+    margin-bottom:8px;
+    border-radius:8px;
+    background:#222832;
+    border:1px solid #ffffff20;
+    box-shadow:0 8px 25px #000;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+    .window{
+        left:5px!important;
+        top:48px!important;
+        width:calc(100% - 10px)!important;
+        height:calc(100% - 110px)!important;
+    }
+
+    #icons{
+        display:none;
+    }
+
+    #topTitle{
+        display:none;
+    }
+
+    .sidebar{
+        display:none;
+    }
+
+    #dock{
+        bottom:5px;
+    }
+
+    .dock{
+        width:42px;
+        height:42px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop">
+
+<!-- TOP -->
+
+<div id="topbar">
+
+    <div id="menuButton" onclick="toggleMenu()">
+        🐧 Aplikacje
+    </div>
+
+    <div id="topTitle">
+        WebLinux 2.0
+    </div>
+
+    <div id="clock"></div>
+
+</div>
+
+<!-- MENU -->
+
+<div id="menu">
+
+    <input
+        id="searchApps"
+        placeholder="🔎 Szukaj aplikacji..."
+        oninput="filterApps()"
+    >
+
+    <div class="app" data-name="terminal" onclick="openTerminal()">
+        <span class="appIcon">💻</span>
+        Terminal
+    </div>
+
+    <div class="app" data-name="pliki menedzer" onclick="openFiles()">
+        <span class="appIcon">📁</span>
+        Menedżer plików
+    </div>
+
+    <div class="app" data-name="notatnik tekst" onclick="openNotepad()">
+        <span class="appIcon">📝</span>
+        Notatnik
+    </div>
+
+    <div class="app" data-name="kalkulator matematyka" onclick="openCalculator()">
+        <span class="appIcon">🧮</span>
+        Kalkulator
+    </div>
+
+    <div class="app" data-name="internet przegladarka browser" onclick="openBrowser()">
+        <span class="appIcon">🌐</span>
+        Przeglądarka
+    </div>
+
+    <div class="app" data-name="ustawienia" onclick="openSettings()">
+        <span class="appIcon">⚙️</span>
+        Ustawienia
+    </div>
+
+    <div class="app" data-name="system informacje about" onclick="openAbout()">
+        <span class="appIcon">ℹ️</span>
+        O systemie
+    </div>
+
+</div>
+
+<!-- DESKTOP -->
+
+<div id="icons">
+
+    <div class="icon" ondblclick="openFiles()">
+        <div>📁</div>
+        <span>Pliki</span>
+    </div>
+
+    <div class="icon" ondblclick="openTerminal()">
+        <div>💻</div>
+        <span>Terminal</span>
+    </div>
+
+    <div class="icon" ondblclick="openBrowser()">
+        <div>🌐</div>
+        <span>Internet</span>
+    </div>
+
+    <div class="icon" ondblclick="openNotepad()">
+        <div>📝</div>
+        <span>Notatnik</span>
+    </div>
+
+</div>
+
+<!-- DOCK -->
+
+<div id="dock">
+
+    <div class="dock" onclick="toggleMenu()">🐧</div>
+    <div class="dock" onclick="openTerminal()">💻</div>
+    <div class="dock" onclick="openFiles()">📁</div>
+    <div class="dock" onclick="openBrowser()">🌐</div>
+    <div class="dock" onclick="openNotepad()">📝</div>
+    <div class="dock" onclick="openCalculator()">🧮</div>
+    <div class="dock" onclick="openSettings()">⚙️</div>
+
+</div>
+
+<div id="notifications"></div>
+
+</div>
+
+<script>
+
+/* =========================
+   SYSTEM
+========================= */
+
+let z=100;
+
+const defaultFS={
+    type:"dir",
+    children:{
+        Desktop:{
+            type:"dir",
+            children:{}
+        },
+
+        Documents:{
+            type:"dir",
+            children:{
+                "witaj.txt":{
+                    type:"file",
+                    content:"Witaj w WebLinux 2.0!"
+                }
+            }
+        },
+
+        Downloads:{
+            type:"dir",
+            children:{}
+        },
+
+        Pictures:{
+            type:"dir",
+            children:{}
+        },
+
+        Music:{
+            type:"dir",
+            children:{}
+        },
+
+        Videos:{
+            type:"dir",
+            children:{}
+        },
+
+        "readme.txt":{
+            type:"file",
+            content:
+`WEBLINUX 2.0
+
+Mini system operacyjny
+działający w przeglądarce.
+
+Uruchom Terminal i wpisz:
+
+help`
+        }
+    }
+};
+
+let fs;
+
+try{
+
+    fs=JSON.parse(
+        localStorage.getItem("WEBLINUX_FS")
+    );
+
+    if(!fs)
+        throw 1;
+
+}catch{
+
+    fs=
+        JSON.parse(
+            JSON.stringify(defaultFS)
+        );
+
+}
+
+let cwd=["home","user"];
+
+function saveFS(){
+
+    localStorage.setItem(
+        "WEBLINUX_FS",
+        JSON.stringify(fs)
+    );
+
+}
+
+/* =========================
+   MENU
+========================= */
+
+function toggleMenu(){
+
+    document
+        .getElementById("menu")
+        .classList.toggle("show");
+
+}
+
+function closeMenu(){
+
+    document
+        .getElementById("menu")
+        .classList.remove("show");
+
+}
+
+function filterApps(){
+
+    const q=
+        document
+        .getElementById("searchApps")
+        .value
+        .toLowerCase();
+
+    document
+    .querySelectorAll(".app")
+    .forEach(app=>{
+
+        app.style.display=
+            app.dataset.name
+            .includes(q)
+            ? "flex"
+            : "none";
+
+    });
+
+}
+
+/* =========================
+   CLOCK
+========================= */
+
+function clock(){
+
+    const d=new Date();
+
+    document.getElementById("clock")
+        .textContent=
+        d.toLocaleTimeString(
+            "pl-PL",
+            {
+                hour:"2-digit",
+                minute:"2-digit"
+            }
+        );
+
+}
+
+clock();
+
+setInterval(clock,1000);
+
+/* =========================
+   NOTIFY
+========================= */
+
+function notify(text){
+
+    const n=
+        document.createElement("div");
+
+    n.className="notification";
+
+    n.textContent=text;
+
+    document
+        .getElementById("notifications")
+        .appendChild(n);
+
+    setTimeout(
+        ()=>n.remove(),
+        3000
+    );
+
+}
+
+/* =========================
+   WINDOWS
+========================= */
+
+function makeWindow(title,w,h){
+
+    const win=
+        document.createElement("div");
+
+    win.className="window";
+
+    win.style.width=w+"px";
+    win.style.height=h+"px";
+
+    win.style.left=
+        Math.max(
+            10,
+            150+
+            Math.random()*200
+        )+"px";
+
+    win.style.top=
+        Math.max(
+            50,
+            60+
+            Math.random()*100
+        )+"px";
+
+    win.style.zIndex=++z;
+
+    win.innerHTML=`
+
+        <div class="titlebar">
+
+            <div class="title">
+                ${title}
+            </div>
+
+            <div class="buttons">
+
+                <div class="btn min"></div>
+                <div class="btn max"></div>
+                <div class="btn close"></div>
+
+            </div>
+
+        </div>
+
+        <div class="content"></div>
+    `;
+
+    document
+        .getElementById("desktop")
+        .appendChild(win);
+
+    const bar=
+        win.querySelector(".titlebar");
+
+    let dragging=false;
+    let dx=0;
+    let dy=0;
+
+    bar.addEventListener(
+        "mousedown",
+        e=>{
+
+            if(
+                e.target.classList
+                .contains("btn")
+            )
+                return;
+
+            dragging=true;
+
+            dx=
+                e.clientX-win.offsetLeft;
+
+            dy=
+                e.clientY-win.offsetTop;
+
+            win.style.zIndex=++z;
+
+        }
+    );
+
+    document.addEventListener(
+        "mousemove",
+        e=>{
+
+            if(!dragging)
+                return;
+
+            win.style.left=
+                Math.max(
+                    0,
+                    e.clientX-dx
+                )+"px";
+
+            win.style.top=
+                Math.max(
+                    42,
+                    e.clientY-dy
+                )+"px";
+
+        }
+    );
+
+    document.addEventListener(
+        "mouseup",
+        ()=>dragging=false
+    );
+
+    win.querySelector(".close")
+        .onclick=()=>win.remove();
+
+    win.querySelector(".min")
+        .onclick=()=>{
+
+            win.style.display="none";
+
+            setTimeout(
+                ()=>{
+                    if(win.isConnected)
+                        win.style.display="block";
+                },
+                1000
+            );
+
+        };
+
+    win.querySelector(".max")
+        .onclick=()=>{
+
+            if(win.dataset.max==="1"){
+
+                win.style.left=win.dataset.left;
+                win.style.top=win.dataset.top;
+                win.style.width=win.dataset.width;
+                win.style.height=win.dataset.height;
+
+                win.dataset.max="0";
+
+            }else{
+
+                win.dataset.left=win.style.left;
+                win.dataset.top=win.style.top;
+                win.dataset.width=win.style.width;
+                win.dataset.height=win.style.height;
+
+                win.style.left="0";
+                win.style.top="42px";
+                win.style.width="100%";
+                win.style.height="calc(100% - 42px)";
+
+                win.dataset.max="1";
+
+            }
+
+        };
+
+    return win;
+
+}
+
+/* =========================
+   TERMINAL
+========================= */
+
+function openTerminal(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Terminal",
+            760,
+            500
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="terminal">
+
+            <div class="output"></div>
+
+            <div class="termline">
+
+                <span class="prompt"></span>
+
+                <input
+                    class="command"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+            </div>
+
+        </div>
+    `;
+
+    const output=
+        win.querySelector(".output");
+
+    const input=
+        win.querySelector(".command");
+
+    output.textContent=
+`WebLinux 2.0 Terminal
+
+Witaj!
+
+Wpisz "help".
+
+`;
+
+    updatePrompt(win);
+
+    input.focus();
+
+    input.addEventListener(
+        "keydown",
+        e=>{
+
+            if(e.key==="Enter"){
+
+                const cmd=
+                    input.value.trim();
+
+                output.textContent+=
+                    promptText(win)+
+                    cmd+
+                    "\n";
+
+                input.value="";
+
+                execute(
+                    cmd,
+                    output,
+                    win
+                );
+
+            }
+
+        }
+    );
+
+}
+
+function promptText(win){
+
+    return "user@weblinux:"+
+        getPWD()+
+        "$ ";
+
+}
+
+function updatePrompt(win){
+
+    win.querySelector(".prompt")
+        .textContent=
+        "user@weblinux:"+
+        getPWD()+
+        "$";
+
+}
+
+function getPWD(){
+
+    if(cwd.length===2)
+        return "~";
+
+    return "~/" +
+        cwd.slice(2).join("/");
+
+}
+
+/* =========================
+   FILE SYSTEM
+========================= */
+
+function getNode(path){
+
+    if(
+        path.length<2 ||
+        path[0]!=="home" ||
+        path[1]!=="user"
+    )
+        return null;
+
+    let node=fs;
+
+    for(let i=2;i<path.length;i++){
+
+        if(
+            !node.children ||
+            !node.children[path[i]]
+        )
+            return null;
+
+        node=node.children[path[i]];
+
+    }
+
+    return node;
+
+}
+
+function pathResolve(input){
+
+    if(!input)
+        return [...cwd];
+
+    let path;
+
+    if(input.startsWith("/")){
+
+        path=
+            input
+            .split("/")
+            .filter(Boolean);
+
+        if(
+            path[0]!=="home" ||
+            path[1]!=="user"
+        )
+            return null;
+
+    }else{
+
+        path=[...cwd];
+
+        input
+        .split("/")
+        .filter(Boolean)
+        .forEach(part=>{
+
+            if(part===".") return;
+
+            if(part===".."){
+
+                if(path.length>2)
+                    path.pop();
+
+            }else{
+
+                path.push(part);
+
+            }
+
+        });
+
+    }
+
+    return path;
+
+}
+
+/* =========================
+   TERMINAL COMMANDS
+========================= */
+
+function execute(command,output,win){
+
+    if(!command){
+
+        updatePrompt(win);
+        return;
+
+    }
+
+    const parts=
+        command.match(
+            /[^\s"]+|"[^"]*"/g
+        ) || [];
+
+    const cmd=
+        parts.shift()
+        .toLowerCase();
+
+    const args=
+        parts.map(
+            x=>x.replace(/^"|"$/g,"")
+        );
+
+    let r="";
+
+    if(cmd==="help"){
+
+        r=
+`DOSTĘPNE POLECENIA
+
+help
+clear
+pwd
+ls
+cd <folder>
+mkdir <folder>
+touch <plik>
+cat <plik>
+write <plik> <tekst>
+rm <plik>
+rmdir <folder>
+echo <tekst>
+whoami
+hostname
+uname
+date
+neofetch
+calc <działanie>
+search <tekst>
+browser
+files
+notepad
+settings
+about
+download <plik>
+reboot`;
+
+    }
+
+    else if(cmd==="clear"){
+
+        output.textContent="";
+        updatePrompt(win);
+        return;
+
+    }
+
+    else if(cmd==="pwd"){
+
+        r="/"+cwd.join("/");
+
+    }
+
+    else if(cmd==="ls"){
+
+        const node=getNode(cwd);
+
+        if(!node){
+
+            r="Błąd.";
+
+        }else{
+
+            const items=
+                Object.keys(node.children);
+
+            r=
+                items.length
+                ? items.join("   ")
+                : "(pusty katalog)";
+
+        }
+
+    }
+
+    else if(cmd==="cd"){
+
+        const path=
+            pathResolve(
+                args[0] || "/home/user"
+            );
+
+        const node=
+            path && getNode(path);
+
+        if(
+            node &&
+            node.type==="dir"
+        ){
+
+            cwd=path;
+
+        }else{
+
+            r="cd: brak katalogu";
+
+        }
+
+    }
+
+    else if(cmd==="mkdir"){
+
+        if(!args[0]){
+
+            r="mkdir: podaj nazwę";
+
+        }else{
+
+            const node=getNode(cwd);
+
+            if(node.children[args[0]]){
+
+                r="Element już istnieje.";
+
+            }else{
+
+                node.children[args[0]]={
+                    type:"dir",
+                    children:{}
+                };
+
+                saveFS();
+
+            }
+
+        }
+
+    }
+
+    else if(cmd==="touch"){
+
+        if(!args[0]){
+
+            r="touch: podaj nazwę";
+
+        }else{
+
+            getNode(cwd).children[args[0]]={
+                type:"file",
+                content:""
+            };
+
+            saveFS();
+
+        }
+
+    }
+
+    else if(cmd==="cat"){
+
+        const path=
+            pathResolve(args[0]);
+
+        const node=
+            path && getNode(path);
+
+        if(
+            node &&
+            node.type==="file"
+        ){
+
+            r=node.content;
+
+        }else{
+
+            r="cat: brak pliku";
+
+        }
+
+    }
+
+    else if(cmd==="write"){
+
+        const path=
+            pathResolve(args[0]);
+
+        const node=
+            path && getNode(path);
+
+        if(
+            node &&
+            node.type==="file"
+        ){
+
+            node.content=
+                args.slice(1).join(" ");
+
+            saveFS();
+
+        }else{
+
+            r="write: brak pliku";
+
+        }
+
+    }
+
+    else if(cmd==="rm"){
+
+        const path=
+            pathResolve(args[0]);
+
+        if(!path){
+
+            r="rm: zła ścieżka";
+
+        }else{
+
+            const parent=
+                getNode(
+                    path.slice(0,-1)
+                );
+
+            const name=
+                path[path.length-1];
+
+            if(
+                parent &&
+                parent.children[name]
+            ){
+
+                delete parent.children[name];
+
+                saveFS();
+
+            }else{
+
+                r="rm: brak pliku";
+
+            }
+
+        }
+
+    }
+
+    else if(cmd==="echo"){
+
+        r=args.join(" ");
+
+    }
+
+    else if(cmd==="whoami"){
+
+        r="user";
+
+    }
+
+    else if(cmd==="hostname"){
+
+        r="weblinux";
+
+    }
+
+    else if(cmd==="uname"){
+
+        r="WebLinux Browser-Kernel x86_64";
+
+    }
+
+    else if(cmd==="date"){
+
+        r=new Date().toString();
+
+    }
+
+    else if(cmd==="neofetch"){
+
+        r=
+`
+       .--.
+      |o_o |
+      |:_/ |
+     //   \\ \\
+    (|     | )
+   /'\\_   _/'\\
+   \\___)=(___/
+
+OS: WebLinux 2.0
+Kernel: Browser-Kernel
+Shell: WebShell
+User: user
+`;
+
+    }
+
+    else if(cmd==="calc"){
+
+        try{
+
+            const exp=
+                args.join("")
+                .replace(
+                    /[^0-9+\-*/().%]/g,
+                    ""
+                );
+
+            r=String(
+                Function(
+                    "return "+exp
+                )()
+            );
+
+        }catch{
+
+            r="Błąd obliczeń.";
+
+        }
+
+    }
+
+    else if(cmd==="search"){
+
+        const q=
+            encodeURIComponent(
+                args.join(" ")
+            );
+
+        window.open(
+            "https://www.google.com/search?q="+q,
+            "_blank"
+        );
+
+        r="Wyniki otwarte w nowej karcie.";
+
+    }
+
+    else if(cmd==="browser"){
+
+        openBrowser();
+
+    }
+
+    else if(cmd==="files"){
+
+        openFiles();
+
+    }
+
+    else if(cmd==="notepad"){
+
+        openNotepad();
+
+    }
+
+    else if(cmd==="settings"){
+
+        openSettings();
+
+    }
+
+    else if(cmd==="about"){
+
+        openAbout();
+
+    }
+
+    else if(cmd==="download"){
+
+        const path=
+            pathResolve(args[0]);
+
+        const node=
+            path && getNode(path);
+
+        if(
+            node &&
+            node.type==="file"
+        ){
+
+            const blob=
+                new Blob(
+                    [node.content],
+                    {type:"text/plain"}
+                );
+
+            const url=
+                URL.createObjectURL(blob);
+
+            const a=
+                document.createElement("a");
+
+            a.href=url;
+            a.download=
+                path[path.length-1];
+
+            a.click();
+
+            URL.revokeObjectURL(url);
+
+            r="Plik pobrany.";
+
+        }else{
+
+            r="download: brak pliku";
+
+        }
+
+    }
+
+    else if(cmd==="reboot"){
+
+        location.reload();
+        return;
+
+    }
+
+    else{
+
+        r=
+            "bash: "+
+            cmd+
+            ": command not found";
+
+    }
+
+    if(r)
+        output.textContent+=
+            r+"\n";
+
+    updatePrompt(win);
+
+}
+
+/* =========================
+   BROWSER
+========================= */
+
+function openBrowser(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Web Browser",
+            900,
+            600
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="browser">
+
+            <div class="browserbar">
+
+                <button
+                    class="button"
+                    onclick="browserBack(this)"
+                >⬅️</button>
+
+                <button
+                    class="button"
+                    onclick="browserForward(this)"
+                >➡️</button>
+
+                <button
+                    class="button"
+                    onclick="browserReload(this)"
+                >🔄</button>
+
+                <button
+                    class="button"
+                    onclick="browserHome(this)"
+                >🏠</button>
+
+                <input
+                    class="address"
+                    value="https://example.com"
+                >
+
+                <button
+                    class="button"
+                    onclick="browserGo(this)"
+                >GO</button>
+
+            </div>
+
+            <div class="browserpage">
+
+                <iframe
+                    src="https://example.com"
+                    sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts"
+                ></iframe>
+
+            </div>
+
+        </div>
+    `;
+
+    const input=
+        win.querySelector(".address");
+
+    input.addEventListener(
+        "keydown",
+        e=>{
+
+            if(e.key==="Enter")
+                browserGo(input);
+
+        }
+    );
+
+}
+
+function getBrowserFrame(el){
+
+    return el
+        .closest(".window")
+        .querySelector("iframe");
+
+}
+
+function browserGo(el){
+
+    const win=
+        el.closest(".window");
+
+    const input=
+        win.querySelector(".address");
+
+    let value=
+        input.value.trim();
+
+    if(!value)
+        return;
+
+    let url;
+
+    if(
+        value.startsWith("http://") ||
+        value.startsWith("https://")
+    ){
+
+        url=value;
+
+    }else if(
+        value.includes(".") &&
+        !value.includes(" ")
+    ){
+
+        url="https://"+value;
+
+    }else{
+
+        /*
+        Uwaga:
+        Google nie pozwala na iframe.
+        Dlatego wyniki Google otworzą się
+        poza WebLinuxem.
+        */
+
+        window.open(
+            "https://www.google.com/search?q="+
+            encodeURIComponent(value),
+            "_blank"
+        );
+
+        return;
+
+    }
+
+    input.value=url;
+
+    getBrowserFrame(el).src=url;
+
+}
+
+function browserHome(el){
+
+    const win=
+        el.closest(".window");
+
+    win.querySelector(".address")
+        .value=
+        "https://example.com";
+
+    win.querySelector("iframe")
+        .src=
+        "https://example.com";
+
+}
+
+function browserReload(el){
+
+    const frame=
+        getBrowserFrame(el);
+
+    frame.src=frame.src;
+
+}
+
+function browserBack(el){
+
+    try{
+
+        getBrowserFrame(el)
+            .contentWindow
+            .history
+            .back();
+
+    }catch{
+
+        notify(
+            "Ta strona nie pozwala na sterowanie historią."
+        );
+
+    }
+
+}
+
+function browserForward(el){
+
+    try{
+
+        getBrowserFrame(el)
+            .contentWindow
+            .history
+            .forward();
+
+    }catch{
+
+        notify(
+            "Ta strona nie pozwala na sterowanie historią."
+        );
+
+    }
+
+}
+
+/* =========================
+   NOTATNIK
+========================= */
+
+function openNotepad(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Notatnik",
+            700,
+            520
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="editor">
+
+            <div class="editorbar">
+
+                <button
+                    class="button"
+                    onclick="saveNote(this)"
+                >
+                    💾 Zapisz
+                </button>
+
+                <button
+                    class="button"
+                    onclick="downloadNote(this)"
+                >
+                    ⬇️ Pobierz
+                </button>
+
+                <button
+                    class="button"
+                    onclick="clearNote(this)"
+                >
+                    🗑️ Wyczyść
+                </button>
+
+            </div>
+
+            <textarea
+                placeholder="Pisz tutaj..."
+            ></textarea>
+
+        </div>
+    `;
+
+    const saved=
+        localStorage.getItem(
+            "WEBLINUX_NOTE"
+        );
+
+    if(saved!==null){
+
+        win.querySelector("textarea")
+            .value=saved;
+
+    }
+
+}
+
+function saveNote(el){
+
+    const text=
+        el.closest(".window")
+        .querySelector("textarea")
+        .value;
+
+    localStorage.setItem(
+        "WEBLINUX_NOTE",
+        text
+    );
+
+    notify("📝 Notatka zapisana.");
+
+}
+
+function clearNote(el){
+
+    el.closest(".window")
+        .querySelector("textarea")
+        .value="";
+
+}
+
+function downloadNote(el){
+
+    const text=
+        el.closest(".window")
+        .querySelector("textarea")
+        .value;
+
+    const blob=
+        new Blob(
+            [text],
+            {type:"text/plain"}
+        );
+
+    const url=
+        URL.createObjectURL(blob);
+
+    const a=
+        document.createElement("a");
+
+    a.href=url;
+    a.download="notatka.txt";
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+/* =========================
+   CALCULATOR
+========================= */
+
+function openCalculator(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Kalkulator",
+            350,
+            450
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="calc">
+
+            <input
+                class="display"
+                readonly
+            >
+
+            <div class="calcgrid">
+
+                <button onclick="calcClick(this,'C')">C</button>
+                <button onclick="calcClick(this,'(')">(</button>
+                <button onclick="calcClick(this,')')">)</button>
+                <button onclick="calcClick(this,'/')">÷</button>
+
+                <button onclick="calcClick(this,'7')">7</button>
+                <button onclick="calcClick(this,'8')">8</button>
+                <button onclick="calcClick(this,'9')">9</button>
+                <button onclick="calcClick(this,'*')">×</button>
+
+                <button onclick="calcClick(this,'4')">4</button>
+                <button onclick="calcClick(this,'5')">5</button>
+                <button onclick="calcClick(this,'6')">6</button>
+                <button onclick="calcClick(this,'-')">−</button>
+
+                <button onclick="calcClick(this,'1')">1</button>
+                <button onclick="calcClick(this,'2')">2</button>
+                <button onclick="calcClick(this,'3')">3</button>
+                <button onclick="calcClick(this,'+')">+</button>
+
+                <button onclick="calcClick(this,'0')">0</button>
+                <button onclick="calcClick(this,'.')">.</button>
+                <button onclick="calcClick(this,'%')">%</button>
+                <button onclick="calcClick(this,'=')">=</button>
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+function calcClick(el,value){
+
+    const display=
+        el.closest(".window")
+        .querySelector(".display");
+
+    if(value==="C"){
+
+        display.value="";
+        return;
+
+    }
+
+    if(value==="="){
+
+        try{
+
+            const exp=
+                display.value
+                .replace(/%/g,"/100");
+
+            if(
+                !/^[0-9+\-*/(). ]+$/
+                .test(exp)
+            )
+                throw 1;
+
+            display.value=
+                Function(
+                    "return "+exp
+                )();
+
+        }catch{
+
+            display.value="Błąd";
+
+        }
+
+        return;
+
+    }
+
+    display.value+=value;
+
+}
+
+/* =========================
+   FILE MANAGER
+========================= */
+
+function openFiles(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Menedżer plików",
+            800,
+            520
+        );
+
+    win.fmPath=[
+        "home",
+        "user"
+    ];
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="files">
+
+            <div class="sidebar">
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user'])">
+                    🏠 Home
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Desktop'])">
+                    🖥️ Desktop
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Documents'])">
+                    📄 Documents
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Downloads'])">
+                    ⬇️ Downloads
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Pictures'])">
+                    🖼️ Pictures
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Music'])">
+                    🎵 Music
+                </div>
+
+                <div class="side"
+                    onclick="fmGo(this,['home','user','Videos'])">
+                    🎬 Videos
+                </div>
+
+            </div>
+
+            <div class="filearea">
+
+                <div class="toolbar">
+
+                    <button
+                        class="button"
+                        onclick="fmBack(this)"
+                    >
+                        ←
+                    </button>
+
+                    <input
+                        class="path"
+                        readonly
+                    >
+
+                    <button
+                        class="button"
+                        onclick="fmFolder(this)"
+                    >
+                        📁+
+                    </button>
+
+                    <button
+                        class="button"
+                        onclick="fmFile(this)"
+                    >
+                        📄+
+                    </button>
+
+                </div>
+
+                <div class="grid"></div>
+
+            </div>
+
+        </div>
+    `;
+
+    renderFiles(win);
+
+}
+
+function fmGo(el,path){
+
+    const win=
+        el.closest(".window");
+
+    win.fmPath=path;
+
+    renderFiles(win);
+
+}
+
+function fmBack(el){
+
+    const win=
+        el.closest(".window");
+
+    if(win.fmPath.length>2){
+
+        win.fmPath.pop();
+
+        renderFiles(win);
+
+    }
+
+}
+
+function renderFiles(win){
+
+    const node=
+        getNode(win.fmPath);
+
+    if(!node)
+        return;
+
+    win.querySelector(".path")
+        .value=
+        "/"+win.fmPath.join("/");
+
+    const grid=
+        win.querySelector(".grid");
+
+    grid.innerHTML="";
+
+    Object.keys(node.children)
+    .forEach(name=>{
+
+        const item=
+            node.children[name];
+
+        const el=
+            document.createElement("div");
+
+        el.className="file";
+
+        el.innerHTML=
+        `
+            <div class="fileIcon">
+                ${item.type==="dir"?"📁":"📄"}
+            </div>
+
+            <div class="fileName">
+                ${name}
+            </div>
+        `;
+
+        el.ondblclick=()=>{
+
+            if(item.type==="dir"){
+
+                win.fmPath.push(name);
+
+                renderFiles(win);
+
+            }else{
+
+                editFile(
+                    [...win.fmPath],
+                    name
+                );
+
+            }
+
+        };
+
+        grid.appendChild(el);
+
+    });
+
+}
+
+function fmFolder(el){
+
+    const win=
+        el.closest(".window");
+
+    const name=
+        prompt("Nazwa folderu:");
+
+    if(!name)
+        return;
+
+    const node=
+        getNode(win.fmPath);
+
+    node.children[name]={
+        type:"dir",
+        children:{}
+    };
+
+    saveFS();
+
+    renderFiles(win);
+
+}
+
+function fmFile(el){
+
+    const win=
+        el.closest(".window");
+
+    const name=
+        prompt("Nazwa pliku:");
+
+    if(!name)
+        return;
+
+    getNode(win.fmPath)
+        .children[name]={
+            type:"file",
+            content:""
+        };
+
+    saveFS();
+
+    renderFiles(win);
+
+}
+
+/* =========================
+   FILE EDITOR
+========================= */
+
+function editFile(path,name){
+
+    const node=
+        getNode(
+            [...path,name]
+        );
+
+    if(!node)
+        return;
+
+    const win=
+        makeWindow(
+            "Edytor - "+name,
+            650,
+            500
+        );
+
+    win.filePath=
+        [...path,name];
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="editor">
+
+            <div class="editorbar">
+
+                <button
+                    class="button"
+                    onclick="saveEditor(this)"
+                >
+                    💾 Zapisz
+                </button>
+
+                <button
+                    class="button"
+                    onclick="downloadEditor(this)"
+                >
+                    ⬇️ Pobierz
+                </button>
+
+            </div>
+
+            <textarea></textarea>
+
+        </div>
+    `;
+
+    win.querySelector("textarea")
+        .value=node.content;
+
+}
+
+function saveEditor(el){
+
+    const win=
+        el.closest(".window");
+
+    const node=
+        getNode(win.filePath);
+
+    if(node){
+
+        node.content=
+            win.querySelector("textarea")
+            .value;
+
+        saveFS();
+
+        notify("💾 Zapisano.");
+
+    }
+
+}
+
+function downloadEditor(el){
+
+    const win=
+        el.closest(".window");
+
+    const node=
+        getNode(win.filePath);
+
+    if(!node)
+        return;
+
+    const blob=
+        new Blob(
+            [node.content],
+            {type:"text/plain"}
+        );
+
+    const url=
+        URL.createObjectURL(blob);
+
+    const a=
+        document.createElement("a");
+
+    a.href=url;
+
+    a.download=
+        win.filePath[
+            win.filePath.length-1
+        ];
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+/* =========================
+   SETTINGS
+========================= */
+
+function openSettings(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "Ustawienia",
+            650,
+            500
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div class="settings">
+
+            <h2>⚙️ Ustawienia WebLinux</h2>
+
+            <h3>🎨 Motyw</h3>
+
+            <button
+                class="button"
+                onclick="theme('dark')"
+            >
+                Ciemny
+            </button>
+
+            <button
+                class="button"
+                onclick="theme('blue')"
+            >
+                Niebieski
+            </button>
+
+            <button
+                class="button"
+                onclick="theme('purple')"
+            >
+                Fioletowy
+            </button>
+
+            <h3>💾 System plików</h3>
+
+            <button
+                class="button"
+                onclick="resetFS()"
+            >
+                Resetuj
+            </button>
+
+        </div>
+    `;
+
+}
+
+function theme(type){
+
+    const themes={
+
+        dark:
+        "radial-gradient(circle at 20% 20%,#174d7a 0%,transparent 35%),radial-gradient(circle at 80% 70%,#42145c 0%,transparent 35%),linear-gradient(135deg,#06101c,#111827)",
+
+        blue:
+        "linear-gradient(135deg,#001f3f,#0074D9,#00152e)",
+
+        purple:
+        "linear-gradient(135deg,#240046,#7b2cbf,#10002b)"
+
+    };
+
+    document
+        .getElementById("desktop")
+        .style.background=
+        themes[type];
+
+    localStorage.setItem(
+        "WEBLINUX_THEME",
+        type
+    );
+
+}
+
+function resetFS(){
+
+    if(
+        !confirm(
+            "Na pewno zresetować pliki?"
+        )
+    )
+        return;
+
+    fs=
+        JSON.parse(
+            JSON.stringify(defaultFS)
+        );
+
+    saveFS();
+
+    notify(
+        "💾 System plików zresetowany."
+    );
+
+}
+
+/* =========================
+   ABOUT
+========================= */
+
+function openAbout(){
+
+    closeMenu();
+
+    const win=
+        makeWindow(
+            "O WebLinux",
+            470,
+            380
+        );
+
+    win.querySelector(".content")
+        .innerHTML=`
+
+        <div style="
+            text-align:center;
+            padding:35px;
+        ">
+
+            <div style="font-size:80px">
+                🐧
+            </div>
+
+            <h1>WebLinux 2.0</h1>
+
+            <p>
+                Mini system operacyjny
+                działający w przeglądarce.
+            </p>
+
+            <p>
+                HTML + CSS + JavaScript
+            </p>
+
+        </div>
+    `;
+
+}
+
+/* =========================
+   START
+========================= */
+
+const savedTheme=
+    localStorage.getItem(
+        "WEBLINUX_THEME"
+    );
+
+if(savedTheme)
+    theme(savedTheme);
+
+setTimeout(
+    ()=>{
+        notify(
+            "🐧 WebLinux 2.0 uruchomiony!"
+        );
+    },
+    500
+);
+
+</script>
+
+</body>
+</html>
